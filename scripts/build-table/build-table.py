@@ -65,6 +65,7 @@ if __name__ == "__main__":
     
     ## Collect works from folder.
     for file in html_files:
+        print(file)
         file_pieces = file.split("-")
         if len(file_pieces) != 3:
             continue
