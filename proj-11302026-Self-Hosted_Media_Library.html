@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="stylesheet" href="basic.css">
+</head>
+<title>Nick's Computer</title>
+<body>
+	
+	<h1>Nick's Computer</h1>
+	<img src="logo.png"/><span>hello</span>
+	
+	<p><a href="index.html">[Back to main page]</a></p>
+	
+	<h2>Self-Hosted Media Library</h2>
+
+	<p>Over the past month, I worked on a self-hosted alternative to storing my pictures in iCloud. It went pretty well. I've had a realization though and I want to communicate that. I'll start by talking about what I built, how, and what I learned.</p>
+	
+	<h2>Tech Stack</h2>
+	
+	<p>I decided to use Python for this (which I would later regret). I combined a FastAPI web server with a Mongo DB backend, and combined these services with Docker. I used two local folders to process and store images. I'll get into how each of these pieces fits together as I talk through the process of building.</p>
+
+	<h2>Parsing Images</h2>
+	
+	<p> On my first day of developing this, I build the parser and the sorter. Basically, my workflow was to process the pictures and videos that I downloaded from iCloud in bulk. This had a few unique challenges that I didn't expect. It was important that I capture the date from the images so I can sort them. In my first pass, I borrowed a technique I saw on YouTube where you just parse the raw bytes of the image and use regex to find the date. It worked but was slow. I eventually switched to using PIL and ffmpeg instead which was faster and a more standard approach.</p>
+
+	<p>Upon parsing the images, their metadata was written to a local Mongo DB instance. It included documents of this shape:</p>
+
+<div><span>{
+	'_id': 'c61cf89b-a0b5-4563-9c5b-9151030f11f9', 
+	'path': '/media/c61cf89b-a0b5-4563-9c5b-9151030f11f9.JPG', 
+	'filename': 'c61cf89b-a0b5-4563-9c5b-9151030f11f9.JPG', 
+	'type': 'photo', 
+	'date': {'year': 2025, 'month': 12, 'day': 29, 'hour': 15, 'minute': 24, 'second': 39}, 
+	'ext': 'jpg'
+}</span></div>
+
+	<p>A problem I found was that iCloud does not prevent duplicate names across multiple downloads. If you combine all the images into one folder, you get a scenario like this:</p>
+	<ul>
+		<li><p>The compiled folder contains <span>img-a.jpg</span>, <span>img-a.png</span>, and <span>img-a.mov</span>.</p></li>
+		<li><p>The <span>.mov</span> is the Apple Live Photo. The problem is that once you compile the images together you can't tell whether <span>img-a.mov</span> belongs to <span>img-a.jpg</span> or <span>img-a.png</span>.</p></li>
+		<li><p>So, instead I allowed folders to be searched recursively and added that logic into the parser.</p></li>
+	</ul>
+
+	<p>I did end up reworking this script to work with the web server later, but it was able to stay mostly unchanged from this original version!</p>
+
+	<h2>Docker Compose</h2>
+
+	<p>The most interesting part of this project to me was configuring several Docker services to run together and connect, mounting volumes too. I ran into a bit of a snag while trying to serve the FastAPI application. There was an issue with the Python packages being interpreted differently running inside vs outside the container. I was able to use relative imports and get everything to work with a bit of tweaking.</p>
+
+	<div><span>services:
+	media_mongo:
+		image: mongo
+		ports:
+			- 27017:27017
+		volumes:
+			- "$LOCAL_DATABASE_FOLDER:/data/db"
+
+	media_library:
+		build: ./media_library/
+		ports:
+			- 8000:8000
+		environment:
+			MONGO_CONNECT_URL: "mongodb://media_mongo:27017/"
+			MEDIA_FOLDER: "/media/"
+			INGEST_FOLDER: "/ingest/"
+		volumes:
+			- "$LOCAL_MEDIA_FOLDER:/media/"
+			- "$LOCAL_INGEST_FOLDER:/ingest/"
+		depends_on:
+			- media_mongo
+		develop:
+			watch:
+				- action: sync
+					path: ./media_library/src/
+					target: /src/</span></div>
+	
+	<p>It was very satisfying to actually orchestrate all of these myself and see it come together!</p>
+
+	<h2>"Fast"API (unless you include the time it takes to debug...)</h2>
+
+	<p>Setting up the very basics was easy enough. I created some simple endpoints for interacting with a MongoDB instance to fetch image data.</p>
+
+	<p>The real challenge, which took me hours and hours to figure out, was sending images from the browser to the server. Instead of re-writing it, I <i>almost</i> posted on Stack Overflow to figure this out, but I tried one last thing and it worked. I will spare you the details. If you want to read more about it, I will link to my <a href="https://github.com/NobbyBop/HomeServer/tree/main/media_library#readme">field notes</a> where I dumped the whole draft.</p>
+
+	<p>The real problem was the discrepancy between the Javascript API and the FastAPI objects. It was not obvious to me (or to lots of people) that I needed to send <span>FormData</span> instead of just a raw image to the FastAPI <span>UploadFile</span> parameter. The final working code: </p>
+
+	<div><span>// Client-Side
+let data = new FormData()
+data.append("myfile", files[0])
+fetch("http://localhost:8001/uploadfile/", {
+	method: "POST",
+	body: data
+})</span></div>
+	<br/>
+<div><span># Server-Side
+@app.post("/uploadfile/")
+async def upload_file(myfile: UploadFile):
+    INGEST_FOLDER = os.environ["INGEST_FOLDER"]
+    if myfile.filename:
+        print(f"Got file: {myfile.filename}")
+        destination = os.path.join(INGEST_FOLDER, myfile.filename)
+        with open(destination, 'wb+') as saveFile:
+            saveFile.write(myfile.file.read())
+        return {"success":True}
+    return ERROR("No filename.")</span></div>
+
+	<h2>Frontend</h2>
+
+	<p>All in all, this might have been the bulk of the work. I really took my time to learn more about CSS. Some interesting things I picked up that might be interesting to know:</p>
+
+	<ul>
+		<li><p>Flexboxes were always something I used to throw random attributes at to see what it did. However, this time I took the time to learn about <span>flex-direction</span> along with the difference between <span>align-items</span> and <span>justify-items</span> which are vertical and horizontal respectively.</p></li>
+		<li><p>Using attribute selectors in combination with JavaScript to show and hide certain elements. I used this to make dropdowns and pop-up modals. This felt like this biggest learning in terms of CSS.</p></li>
+		<li><p>Setting <span>position: fixed</span> allows for an easy way to make elements follow you on screen as you scroll. This was important to allow zoom and pagination controls to stay accessible as you browse.</p></li>
+	</ul>
+
+	<p>The client-side script is pretty hacky, but it gets the job done and supports things like pagination, zoom in and out, as well as uploads and deletes.</p>
+	<p><a href="index.html">[Back to main page]</a></p>
+
+	<h2>Takeaways</h2>
+
+	<p>So, I have been thinking a lot about this project and what it means to maintain it. I struggled a lot in making this - hours of debugging across each step. Even a small bug could take a very long time. I don't say that as a bad thing, it is moments like that which create a greater satisfaction in the end. I own this project fully, it is a culmination of my decisons and effort.</p>
+
+	<p>But, I admit that I have spent a lot of time making something which I realize will not really be able to replace iCloud. I don't think that makes this a failure, and it isn't like I can't continue to improve it, but there are lots of gaps, especially UI/UX, that I do not have the time or energy to fill. Ultimately, this project was an attempt to create something to support ownership over my own media. And I technically did achieve that, but I am now realizing that there were many open-source alternatives that already exist and admittedly do a much better job at what this was aimed to be.</p>
+
+	<p>If I am to be practical about this, and continue in my quest toward self-reliance and away from renting everything from giant corporations, perhaps I should lean on some things that have already been built. There are a few options that I am torn between:</p>
+
+	<ol>
+		<li>I could use AI to build custom services for myself. This option would be similar to what Ben Vallack does with his <a href="https://www.youtube.com/watch?v=2fMV7jKf56E">Network MP3 Player</a>. I like this option because I could still own a lot of the decisions around how the software looks and where it is supported. It could run basically the same way on my home network. I dislike this option because then I am basically just shifting my dependency from iCloud (or Spotify) in this case to the AI provider, because I am going to have to use the AI to maintain it. I might argue that if I make "simple" things like photo libraries or MP3 players, they might not need much maintenance. But I feel like this is not giving me much new learning.</li>
+		<li><p>I could use existing open-source software. This is nice but it doesn't necessarily feel like I've done anything. Maybe I don't need to "do something" to get ownership over my media. Contributing to these projects sounds interesting on paper, but I don't know if I have the time or bandwidth to learn new repositories.</p></li>
+		<li>Something I have thought about also is just simply rejecting the idea of a convenient option for storing or accessing my data. Maybe I just download and store my photos and videos on a backup drive. I could do the same with music, shows, movies, etc.</li>
+	</ol>
+
+	<p>No doubt I will continue to consider all of these options. I don't regret making this project though. Not at all. Making this myself and continuing to pull on the thread of open source and self-hosted options is valuable and I have a strong drive to continue this work. Celebrating the little victories. That's all for now, thanks for reading. As always, you can find this project on <a href="https://github.com/NobbyBop/HomeServer/tree/main/media_library">GitHub</a>.</p>
+	<h2>Links</h2>
+	
+	<p>My portfolio: <a href=https://nicholasmirigliani.com>
+	nicholasmirigliani.com</a></p>
+	
+	<p>View this project on <a href=https://github.com/NobbyBop/nicks-computer/ 
+	target=_blank> GitHub</a></p>
+
+</body>
+</html>
