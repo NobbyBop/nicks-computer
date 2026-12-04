@@ -47,7 +47,6 @@ def extractDate(string):
     return Date(int(m), int(d), int(y))
     
 if __name__ == "__main__":
-    print("starting table build")
     ## Naming format: type-mmddyyy-title_with_underscores
     html_files = [file for file in os.listdir() if ".html" in file]
     valid_types = {"exp": "Experiment", "proj": "Project", "blog":"Blog"}
@@ -65,7 +64,6 @@ if __name__ == "__main__":
     
     ## Collect works from folder.
     for file in html_files:
-        print(file)
         file_pieces = file.split("-")
         if len(file_pieces) != 3:
             continue
