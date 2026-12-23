@@ -34,7 +34,7 @@ table, th, td {
 	border-style: inset
 }
 
-@media screen and (max-width: 600px){
+@media screen and (max-width: 900px){
 	* {
 		font-size: x-large;
 	}
