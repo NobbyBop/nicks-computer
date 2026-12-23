@@ -33,3 +33,9 @@ table, th, td {
 	text-align: left;
 	border-style: inset
 }
+
+@media screen and (max-width: 600px){
+	* {
+		font-size: x-large;
+	}
+}
