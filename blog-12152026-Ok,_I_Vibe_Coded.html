@@ -22,16 +22,37 @@
 
 	<p>Like many people these days, I try lots of solutions to help me spend less time on my phone. A few weeks ago, one from <a href="https://www.youtube.com/channel/UCvcEBQ0K3UsQ8bzWKHKQmbw" target="_blank">Struthless</a> caught my attention. His idea was to make zines, because they are phone-sized, and basically a no-brainer carry. They add no bulk or weight and you can even rubber-band them to your phone. I tried this with a journal-like zine, but ultimately it didn't bring a lot of daily value.</p>
 
-	<p>I wanted to keep the idea, but I knew I needed to transform the zine into something more interactive. Thus, the idea for CrossZine was born. It is a very simple concept, crossword puzzles in a mini-zine format, that you can print, carry, and pick up whenever you have a spare minute. I got pretty into crosswords for a bit in college so it was the natural choice for me.</p>
+	<p>I wanted to keep the idea, but I knew I needed to transform the zine into something more interactive. Thus, the idea for <a href="https://crosszine.nickmirig.com" target="_blank">CrossZine</a> was born. It is a very simple concept: crossword puzzles in a mini-zine format that you can print, carry, and pick up whenever you have a spare minute. I got pretty into crosswords for a bit in college so it was the natural choice for me.</p>
 
 	<h3>The Realization</h3>
 
 	<p>This idea came to me on a walk. In the same moment I had the idea, I also knew that I was not going to dedicate weeks to build the website for this, the <i>goal</i> of this project was to get me doing crosswords instead of scrolling. It wasn't to practice coding. So, with that in mind, I felt that AI was actually a perfect tool to build this with.</p>
 
-	<p>Until recently, that thought had not occured to me. I mostly stay away from personal AI use because I feel it takes away the lived experience of doing something yourself - and I still feel that way even after this project. </p>
+	<p>Until recently, that thought had not occured to me. I mostly stay away from personal AI use because I feel it takes away the lived experience of doing something yourself - and I still lean that way even after this project. There is something perturbing to me about the idea of this AI that does all your mundane work in the background. My gut tells me that doing some of those "mundane" things are important because you maintain a sense of control over your own life.</p></li>
+	</ul>
 
-	<p>WORK IN PROGRESS - THIS ARTICLE IS NOT COMPLETE YET!</p>
+	<p>The stance I am taking these days is you should be mindful over what AI does for you. If your art and music recommendations are coming from AI, or if AI is telling you "this is what you have to do today", every day, maybe you should take a step back and re-evaluate.</p>
+
+	<p>Sometimes, you can use AI and you increase your own agency. You operate at a higher level of work and have more impact. Sometimes, you can use AI to take away your own agency (which is bad, obviously). You let AI do your homework, or you let it summarize an article rather than engage with what someone wrote. You are robbing yourself of that intellectual work. That is something I think about when I decide whether to use or not use it.</p>
+
+	<h3>Anyway, here is what I actually built</h3>
+
+	<p>I tried out the Pi Harness for this project, which I liked a lot other than its lack of support for image pasting (one QoL feature Claude Code has). I used OpenRouter for models, and tried to stick to their free router as much as possible, but also used GPT Luna 6 for some of the larger parts.</p>
+
+	<p>The first thing I tried was to scrape a popular, free crossword website. I got it to work, but it required some trial and error. Basically, each puzzle would come with a different key to decrypt the clues on the frontend, so to scrape it without a browser, I needed to find where in the client-side script the key was used so I could replicate that action. This tactic worked, but I immediately realized that this completely violated the Terms of Service for that website (which is why I will not be sharing that code, or which website it was). Luckily, someone had already compiled a list of every NYT crossword clue between 1996 and 2012 (<a href="https://github.com/jeresig/nyt-crossword" target="_blank">here</a>). So I just used that instead!</p>
+
+	<p>Being a vibe coded website, I don't see much point going into the technical details of the website, but I will talk about how the puzzles get generated. I read a super helpful <a href="https://www.baeldung.com/cs/generate-crossword-puzzle" target="_blank">article</a> that talked about the algorithms for generating crossword(s) from a list of words. So, I took the answers from the database, mapped them (one-to-many) to clues, and pointed the agent at the article.</p>
+
+	<p>Since the algorithm involves scoring multiple generated crosswords from the same set of words, you can adjust the scorer to make the puzzle fit in a certain size, be denser or sparser, etc. It's pretty neat.</p>
+
+	<p>As for the implementation details, I was pretty managerial about this, so I couldn't tell you much other than the high-level overview.</p>
 	
+	<h3>My Future With AI</h3>
+
+	<p>I will probably do this again, it was honestly very fun and I've made something that I'll actually use. But it is nothing like coding something yourself. It is a completely different mode of thinking than coding. When I'm coding I'm in this flow state, just fully immersed in left-brain thinking. Vibe coding is more like being a manager or the client of a software developer. Not that it's bad, you can build cool stuff that way, but sometimes it isn't about the result.</p>
+
+	<p>That is all for me for now, thanks for reading! And also please check out the project live or on <a href="https://github.com/NobbyBop/crosszine" target="_blank">GitHub</a>.</p>
+
 	<p><a href="index.html">[Back to main page]</a></p>
 	<h2>Links</h2>
 	
