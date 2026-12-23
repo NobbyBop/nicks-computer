@@ -7,12 +7,13 @@ body {
 }
 
 h1 {
-	font-family: "Comic Sans MS", "Brush Script MT", "Lucida Handwriting";
+	/* font-family: "Comic Sans MS", "Brush Script MT", "Lucida Handwriting"; */
+	font-family: "Comic Sans MS", "Bradley Hand", monospace;
 }
 
 #logo {
-	height: 128px;
-	width: 128px;
+	height: 7%;
+	width: 7%;
 }
 
 code {
@@ -34,8 +35,14 @@ table, th, td {
 	border-style: inset
 }
 
-@media screen and (max-width: 900px){
-	* {
-		font-size: xx-large;
+@media screen and (max-width: 500px){
+
+	#logo {
+		height: 30%;
+		width: 30%;
+	}
+
+	#screenshot {
+		width: 100%;
 	}
 }
